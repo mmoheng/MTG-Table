@@ -35,7 +35,15 @@ import { recordCompletedGame } from './savedGames';
 import { secureRandomInt, secureShuffle } from '$lib/utils/cryptoRandom';
 // import { chooseRandom, doSearch } from '$lib/components/modals/playerDataModal/PlayerDataModal';
 
-const playerBaseName = get(_)('player') || 'Player';
+// Translating at module load can run before svelte-i18n has a locale (depends on chunk load order),
+// and svelte-i18n throws in that case, which crashed the whole app with a 500. Fall back to English.
+const getPlayerBaseName = () => {
+	try {
+		return get(_)('player') || 'Player';
+	} catch {
+		return 'Player';
+	}
+};
 
 // List of planeswalker names from Magic: The Gathering, to use as random player names.
 // Source: https://mtg.wiki/Planeswalkers and https://yawgatog.com/resources/magic-rules/#R2053j
@@ -286,7 +294,7 @@ const getInitialPlayers = (): App.Player.Data[] => {
 				const randomNames = generateUniqueRandomPlayerNames(defaultPlayers.length);
 				return defaultPlayers.map((p) => ({
 					...p,
-					playerName: randomNames[p.id - 1] || `${playerBaseName} ${p.id}`,
+					playerName: randomNames[p.id - 1] || `${getPlayerBaseName()} ${p.id}`,
 					color: `${first_choices[secureRandomInt(0, first_choices.length - 1)]},${second_choices[secureRandomInt(0, second_choices.length - 1)]}`
 				}));
 			}
