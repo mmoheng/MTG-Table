@@ -32,13 +32,23 @@ describe('battlefield store', () => {
 	beforeEach(() => resetBattlefield());
 
 	it('adds creatures per player and computes base stats', () => {
-		const angel = addCreature(1, { name: 'Serra Angel', power: 4, toughness: 4, keywords: ['Flying', 'Vigilance'] });
+		const angel = addCreature(1, {
+			name: 'Serra Angel',
+			power: 4,
+			toughness: 4,
+			keywords: ['Flying', 'Vigilance']
+		});
 		addCreature(2, { name: 'Grizzly Bears', power: 2, toughness: 2 });
 		expect(getCreatures(1)).toHaveLength(1);
 		expect(getCreatures(2)).toHaveLength(1);
 		const stats = getCreatureStats(getCreatures(1)[0]);
 		expect(angel?.name).toBe('Serra Angel');
-		expect(stats).toMatchObject({ power: 4, toughness: 4, keywords: ['Flying', 'Vigilance'], trend: '' });
+		expect(stats).toMatchObject({
+			power: 4,
+			toughness: 4,
+			keywords: ['Flying', 'Vigilance'],
+			trend: ''
+		});
 	});
 
 	it('applies +1/+1 counters, temporary and permanent buffs', () => {
@@ -110,6 +120,9 @@ describe('battlefield store', () => {
 	});
 
 	it('keeps only known keywords from Scryfall', () => {
-		expect(normalizeScryfallKeywords(['flying', 'Landfall', 'TRAMPLE'])).toEqual(['Flying', 'Trample']);
+		expect(normalizeScryfallKeywords(['flying', 'Landfall', 'TRAMPLE'])).toEqual([
+			'Flying',
+			'Trample'
+		]);
 	});
 });

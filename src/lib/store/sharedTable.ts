@@ -43,8 +43,15 @@ export type StartResult = { ok: true; code: string } | { ok: false; error: strin
 export const startSharedTable = async (): Promise<StartResult> => {
 	const base = sanitizeRelayUrl(get(appSettings).remoteServerUrl);
 	if (!base) return { ok: false, error: 'Set a valid server address first' };
-	if (typeof window !== 'undefined' && window.location.protocol === 'https:' && base.startsWith('http:')) {
-		return { ok: false, error: 'The server address must start with https:// (browsers block http from this app)' };
+	if (
+		typeof window !== 'undefined' &&
+		window.location.protocol === 'https:' &&
+		base.startsWith('http:')
+	) {
+		return {
+			ok: false,
+			error: 'The server address must start with https:// (browsers block http from this app)'
+		};
 	}
 	try {
 		const res = await fetch(`${base}/api/tables`, { method: 'POST' });
@@ -52,7 +59,12 @@ export const startSharedTable = async (): Promise<StartResult> => {
 		if (!res.ok || !body?.code || !body?.key) {
 			return { ok: false, error: body?.error || `Server error (${res.status})` };
 		}
-		appSettings.update((s) => ({ ...s, isStreamMode: true, tableCode: body.code, tableKey: body.key }));
+		appSettings.update((s) => ({
+			...s,
+			isStreamMode: true,
+			tableCode: body.code,
+			tableKey: body.key
+		}));
 		return { ok: true, code: body.code };
 	} catch {
 		return { ok: false, error: 'Can’t reach the server' };
@@ -78,7 +90,10 @@ export const stopSharedTable = async () => {
 };
 
 /** Link friends / the TV open to watch the table live (this app's /stream page). */
-export const getViewerUrl = (code = get(appSettings).tableCode, relay = get(appSettings).remoteServerUrl) => {
+export const getViewerUrl = (
+	code = get(appSettings).tableCode,
+	relay = get(appSettings).remoteServerUrl
+) => {
 	if (typeof window === 'undefined' || !code) return '';
 	const url = new URL('stream', document.baseURI);
 	url.searchParams.set('table', code);

@@ -155,7 +155,10 @@ export const getCreatureStats = (creature: Creature): CreatureStats => {
 const key = (playerId: number) => String(playerId);
 
 const updatePlayer = (playerId: number, fn: (list: Creature[]) => Creature[]) => {
-	battlefield.update((state) => ({ ...state, [key(playerId)]: fn([...(state[key(playerId)] ?? [])]) }));
+	battlefield.update((state) => ({
+		...state,
+		[key(playerId)]: fn([...(state[key(playerId)] ?? [])])
+	}));
 };
 
 const updateCreature = (playerId: number, creatureId: string, fn: (c: Creature) => Creature) => {
@@ -261,7 +264,10 @@ export const addCreatureMod = (
 };
 
 export const removeCreatureMod = (playerId: number, creatureId: string, modId: string) =>
-	updateCreature(playerId, creatureId, (c) => ({ ...c, mods: c.mods.filter((m) => m.id !== modId) }));
+	updateCreature(playerId, creatureId, (c) => ({
+		...c,
+		mods: c.mods.filter((m) => m.id !== modId)
+	}));
 
 /** Clears every "until end of turn" buff on the table. Called when the turn passes. */
 export const clearEndOfTurnMods = () => {
