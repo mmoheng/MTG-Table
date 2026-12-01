@@ -17,6 +17,6 @@ register('ko', () => import('../../locales/ko.json'));
 
 init({
 	fallbackLocale: 'fr', // Langue par défaut si la détection échoue
-	initialLocale: getLocaleFromNavigator() // Détecte la langue du téléphone
+	initialLocale: getLocaleFromNavigator() || 'en' // Détecte la langue du téléphone (English if unknown)
 	// initialLocale: 'fr' // Détecte la langue du téléphone
 });
