@@ -1123,7 +1123,7 @@
 								</div>
 							</div>
 						{/if}
-						<BoardStrip playerId={id} max={2} />
+						<BoardStrip playerId={id} max={2} rotation={statusTextRotation} />
 						{#if doNotShowMinimap}
 							<!-- If the minimap is disabled, show a placeholder icon to indicate CommanderDamage (like before) -->
 							{#each commanderDamageArray as dmg, i}

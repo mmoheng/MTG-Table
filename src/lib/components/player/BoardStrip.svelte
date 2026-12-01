@@ -6,6 +6,9 @@
 	/** Compact view of a player's creatures on their life panel: name, final P/T, and buffs. */
 	export let playerId: number;
 	export let max = 3;
+	/** Extra rotation so the text faces the seat (sideways panels lay out their status row
+	 * vertically, and one side of the table needs it flipped, like the other status chips). */
+	export let rotation = '0deg';
 
 	$: creatures = ($battlefield[String(playerId)] ?? []) as Creature[];
 	$: shown = max > 0 ? creatures.slice(-max).reverse() : []; // newest first
@@ -23,6 +26,7 @@
 {#if creatures.length}
 	<div
 		class="board-strip"
+		style="transform: rotate({rotation});"
 		title={$_('bf_tooltip_board')}
 		role="button"
 		tabindex="0"
