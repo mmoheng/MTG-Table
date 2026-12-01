@@ -3,6 +3,7 @@ import { get } from 'svelte/store';
 import { appSettings, getPoisonLethalLimit } from './appSettings';
 import { vibrate } from '$lib/utils/haptics';
 import { players } from './player';
+import { clearEndOfTurnMods } from './battlefield';
 import { turnTimer } from './turnTimer';
 import { addGameHistoryEntry } from './gameHistory';
 import { startTurnFor, endCurrentTurn } from './turnTimeStats';
@@ -224,6 +225,8 @@ export const nextTurn = () => {
 			: true;
 		// If the candidate is alive, set as current turn.
 		if (candidate && !isDead) {
+			// "Until end of turn" creature buffs wear off when the turn passes.
+			clearEndOfTurnMods();
 			setCurrentTurn(nextIndex, true);
 			if (fromPlayer) {
 				addGameHistoryEntry({
