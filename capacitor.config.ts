@@ -2,8 +2,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
 import { KeyboardResize, KeyboardStyle } from '@capacitor/keyboard';
 
 const config: CapacitorConfig = {
-	appId: 'link.besson.mtglifecounter',
-	appName: "Naereen's MTG Life Tracker",
+	appId: 'io.github.mmoheng.mtgtable',
+	appName: 'MTG Table',
 	webDir: 'build',
 	server: {
 		androidScheme: 'https',

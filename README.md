@@ -1,3 +1,27 @@
+# MTG Table
+
+A Magic: The Gathering life tracker you can install on any phone and show on a TV. It's a fork of
+[Naereen's MTG Life Counter](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering)
+(MIT license), with these additions:
+
+- **Creature board:** each player tracks creatures with +1/+1 (or −1/−1) counters, copies, buffs
+  (until end of turn or permanent, on one creature or the whole board) and keyword plates. Cards come from Scryfall
+  (P/T, art, keywords), or you can add tokens. **Next turn** clears until-end-of-turn buffs.
+- **Share a table online:** Settings → *Share this table online* gives a 5-character code and a link. Friends and TVs
+  open the link to follow the game live from anywhere. Only your phone can change it.
+- **TV view:** commander art, life, poison, commander damage, badges, and every creature with its chevron P/T and
+  keyword plates.
+
+**Install:** open the app link on your phone, then **Share → Add to Home Screen** (iPhone) or **⋮ → Install app** (Android).
+It runs full screen, works offline, and updates itself.
+
+- Run the relay on your own server: [relay-server/DEPLOY.md](relay-server/DEPLOY.md)
+- Publish to the App Store: [docs/IOS-APP-STORE.md](docs/IOS-APP-STORE.md)
+
+---
+
+*Original README below.*
+
 # Naereen's MTG Life Counter application
 
 A web-based life point tracker for Magic: The Gathering, inspired by the awesome [Lifetap](https://play.google.com/store/apps/details?id=com.lifetap) application.
