@@ -40,7 +40,7 @@ export default defineConfig({
 				description:
 					'Magic: The Gathering life tracker with creature counters, buffs and keyword plates, shareable to a TV. Based on Naereen\'s MTG Life Tracker.',
 				theme_color: '#062911',
-				orientation: 'portrait',
+				orientation: 'any', // phones/iPads get a landscape layout when held sideways
 				// display: 'fullscreen',
 				display: 'standalone',
 				background_color: '#000000',

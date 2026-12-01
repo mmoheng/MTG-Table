@@ -21,7 +21,9 @@ vi.mock('svelte-i18n', () => {
 		update: () => undefined
 	});
 	const throwingFormatter = () => {
-		throw new Error('[svelte-i18n] Cannot format a message without first setting the initial locale.');
+		throw new Error(
+			'[svelte-i18n] Cannot format a message without first setting the initial locale.'
+		);
 	};
 	return {
 		_: store(throwingFormatter),

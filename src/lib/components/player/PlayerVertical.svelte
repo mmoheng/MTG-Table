@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { battlefield } from '$lib/store/battlefield';
+	import BoardStrip from './BoardStrip.svelte';
 	import FirstPlace from '$lib/assets/icons/FirstPlace.svelte';
 	import Minus from '$lib/assets/icons/Minus.svelte';
 	import Plus from '$lib/assets/icons/Plus.svelte';
@@ -92,6 +92,17 @@
 		$players[index].isDead === true ||
 		maxCommanderDamage >= 21;
 	$: bg = colorToBg($players[index].color ?? 'white');
+
+	// Short panels (a phone held sideways): scale the life total to the panel instead of the
+	// fixed per-player-count sizes, and list fewer creatures.
+	let panelHeight = 0;
+	$: isShortPanel = panelHeight > 0 && panelHeight < 260;
+
+	$: singleArtUrl = (() => {
+		const bgValue = $players[index].backgroundImage;
+		const url = Array.isArray(bgValue) ? (bgValue.length === 1 ? bgValue[0] : null) : bgValue;
+		return typeof url === 'string' && url ? url.replace(/'/g, '%27') : null;
+	})();
 
 	const verticalBackgroundFrame = {
 		rotation: '0deg',
@@ -410,7 +421,6 @@
 			console.log(e);
 		}
 	}
-	$: boardCount = ($battlefield[String(id)] ?? []).length;
 </script>
 
 <svelte:window bind:innerWidth />
@@ -427,9 +437,10 @@
 		!$spinning &&
 		!$appState.isMenuOpen &&
 		timerFraction <= 0.03}
-	class:bg-rotated={!!$players[index].backgroundImage}
+	class:bg-rotated={hasSplitBackground}
 	class:bg-split={hasSplitBackground}
 	class:overflow-hidden={!!$players[index].backgroundImage}
+	bind:clientHeight={panelHeight}
 	style={styleVars}
 	style:background={!$players[index].backgroundImage ? bg : undefined}
 	class:h-full={!$appState.isMenuOpen}
@@ -439,6 +450,13 @@
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
+	{#if singleArtUrl}
+		<!-- Single commander art: plain centered cover layer (no transformed pseudo-element). -->
+		<div
+			class="absolute inset-0 pointer-events-none"
+			style="background-image: url('{singleArtUrl}'); background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: inherit; z-index: 5;"
+		></div>
+	{/if}
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div
 		class="bg-rotated-overlay"
@@ -639,7 +657,9 @@
 										class:-translate-y-5={$appSettings.playerCount === 6 ||
 											$appSettings.playerCount === 5}
 										class:-translate-y-4={$appSettings.playerCount === 4}
-										style="text-shadow: 0 0 40px black;"
+										style="text-shadow: 0 0 40px black;{isShortPanel
+											? ` font-size: ${Math.round(panelHeight * 0.38)}px; line-height: 1; transform: translateY(${Math.round(panelHeight * 0.1)}px);`
+											: ''}"
 										>{@html $appSettings.underlineSixAndNine
 											? formatWithUnderlineSixNine($players[index].lifeTotal)
 											: String($players[index].lifeTotal)}</span
@@ -697,7 +717,7 @@
 			class:justify-center={shouldWrapStatusEffects}
 			class:max-w-[17rem]={shouldWrapStatusEffects}
 		>
-			{#if numberOfPlayers >= 3 && doNotShowMinimap === false}
+			{#if numberOfPlayers >= 3 && doNotShowMinimap === false && !isShortPanel}
 				<div class="mr-2">
 					<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} />
 				</div>
@@ -810,20 +830,7 @@
 					<span class="leading-none">{startYourEngineSpeedCount}</span>
 				</div>
 			{/if}
-			{#if boardCount > 0}
-				<div
-					title={$_('bf_tooltip_board')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'battlefield')}
-					role="button"
-					tabindex="0"
-				>
-					<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"
-						><path d="M1 1 L9 4 L17 1 L17 11 L9 15 L1 11 Z" fill="currentColor" /></svg
-					>
-					<span class="leading-none">{boardCount}</span>
-				</div>
-			{/if}
+			<BoardStrip playerId={id} max={isShortPanel ? 0 : 3} />
 			{#if doNotShowMinimap}
 				<!-- If the minimap is disabled, show a placeholder icon to indicate CommanderDamage (like before) -->
 				{#each commanderDamageArray as dmg, i}

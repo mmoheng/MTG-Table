@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { battlefield } from '$lib/store/battlefield';
+	import BoardStrip from './BoardStrip.svelte';
 	import FirstPlace from '$lib/assets/icons/FirstPlace.svelte';
 	import Minus from '$lib/assets/icons/Minus.svelte';
 	import Plus from '$lib/assets/icons/Plus.svelte';
@@ -160,6 +160,17 @@
 			size: 'cover' // FIXME: chose between 'cover' and 'contain', and then commit to that choice...
 		};
 	};
+
+	let panelWidth = 0;
+	let panelHeight = 0;
+	$: singleArtUrl = (() => {
+		const bgValue = $players[index].backgroundImage;
+		const url = Array.isArray(bgValue) ? (bgValue.length === 1 ? bgValue[0] : null) : bgValue;
+		return typeof url === 'string' && url ? url.replace(/'/g, '%27') : null;
+	})();
+	$: isSideSeat = orientation === 'left' || orientation === 'right';
+	$: artBoxWidth = isSideSeat ? panelHeight : panelWidth;
+	$: artBoxHeight = isSideSeat ? panelWidth : panelHeight;
 
 	$: horizontalBackgroundFrame = getHorizontalBackgroundFrame(
 		numberOfPlayers,
@@ -546,7 +557,6 @@
 			turnTimer.stop();
 		} catch (e) {}
 	}
-	$: boardCount = ($battlefield[String(id)] ?? []).length;
 </script>
 
 <svelte:window bind:innerWidth bind:innerHeight />
@@ -563,8 +573,10 @@
 		!$spinning &&
 		!$appState.isMenuOpen &&
 		timerFraction <= 0.03}
-	class:bg-rotated-horizontal={!!$players[index].backgroundImage}
+	class:bg-rotated-horizontal={hasSplitBackground}
 	class:bg-split={hasSplitBackground}
+	bind:clientWidth={panelWidth}
+	bind:clientHeight={panelHeight}
 	class:overflow-hidden={!!$players[index].backgroundImage}
 	style={styleVars}
 	style:background={!$players[index].backgroundImage ? bg : undefined}
@@ -574,6 +586,15 @@
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
+	{#if singleArtUrl}
+		<!-- Single commander art: an explicit layer turned to face the seat, sized to the panel's
+		     swapped width/height so it fills the panel exactly and stays centered (the old rotated
+		     ::before with percentage sizes rendered blank or hugely zoomed on iOS Safari). -->
+		<div
+			class="absolute pointer-events-none"
+			style="left: 50%; top: 50%; width: {artBoxWidth}px; height: {artBoxHeight}px; transform: translate(-50%, -50%) rotate({horizontalBackgroundFrame.rotation}); background-image: url('{singleArtUrl}'); background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: inherit; z-index: 5;"
+		></div>
+	{/if}
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div
 		class="bg-rotated-horizontal-overlay"
@@ -1102,20 +1123,7 @@
 								</div>
 							</div>
 						{/if}
-						{#if boardCount > 0}
-							<div
-								title={$_('bf_tooltip_board')}
-								class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-								on:click={() => openPlayerModal(id, 'battlefield')}
-								role="button"
-								tabindex="0"
-							>
-								<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"
-									><path d="M1 1 L9 4 L17 1 L17 11 L9 15 L1 11 Z" fill="currentColor" /></svg
-								>
-								<span class="leading-none">{boardCount}</span>
-							</div>
-						{/if}
+						<BoardStrip playerId={id} max={2} />
 						{#if doNotShowMinimap}
 							<!-- If the minimap is disabled, show a placeholder icon to indicate CommanderDamage (like before) -->
 							{#each commanderDamageArray as dmg, i}

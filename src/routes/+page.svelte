@@ -16,6 +16,7 @@
 	import SevenPlayerLayout from '$lib/layouts/SevenPlayerLayout.svelte';
 	import EightPlayerLayout from '$lib/layouts/EightPlayerLayout.svelte';
 	import EightPlayerLayoutSides from '$lib/layouts/EightPlayerLayoutSides.svelte';
+	import LandscapeLayout from '$lib/layouts/LandscapeLayout.svelte';
 	import {
 		playerModalData,
 		randomizerModalData,
@@ -56,46 +57,10 @@
 	let lastSentSignature = '';
 	let hasMenuHistoryEntry = false;
 	let innerHeight = 0;
-	// Screen rotation (0, 90, 180, 270) on touch devices where the portrait lock isn't honored
-	// (iPhone/iPad Safari, most mobile browsers). The table is laid out for a phone lying flat,
-	// so when the phone turns sideways we turn the table with it: each panel keeps facing the
-	// same edge of the phone, i.e. the same player.
-	let screenAngle = 0;
+	// Touch devices (phones, iPads) held sideways get a landscape layout: players along the
+	// top and bottom edges facing out, the menu across the middle.
 	let isTouchDevice = false;
-	let removeOrientationListeners: (() => void) | null = null;
-
-	/** Current screen rotation in degrees, normalized to 0/90/180/270. */
-	const readScreenAngle = () => {
-		if (typeof window === 'undefined') return 0;
-		// iOS Safari: window.orientation is 90 (turned counter-clockwise) or -90 (clockwise).
-		const legacy = (window as Window & { orientation?: number }).orientation;
-		const angle = typeof legacy === 'number' ? legacy : (window.screen?.orientation?.angle ?? 0);
-		return (((Math.round(angle / 90) * 90) % 360) + 360) % 360;
-	};
-
-	const watchScreenRotation = () => {
-		isTouchDevice = window.matchMedia?.('(pointer: coarse)').matches ?? false;
-		const update = () => {
-			screenAngle = readScreenAngle();
-		};
-		update();
-		window.addEventListener('orientationchange', update);
-		window.addEventListener('resize', update);
-		window.screen?.orientation?.addEventListener?.('change', update);
-		removeOrientationListeners = () => {
-			window.removeEventListener('orientationchange', update);
-			window.removeEventListener('resize', update);
-			window.screen?.orientation?.removeEventListener?.('change', update);
-		};
-	};
-
-	$: isSideways = isTouchDevice && (screenAngle === 90 || screenAngle === 270) && innerWidth > innerHeight;
-	$: tableStyle = isSideways
-		? `position: fixed; top: 50%; left: 50%; width: ${innerHeight}px; height: ${innerWidth}px; max-width: none; ` +
-			// overflow: hidden makes this box the scroll container, so the layouts' sticky
-			// top/bottom rows pin to the turned table instead of the (shorter) real screen.
-			`transform: translate(-50%, -50%) rotate(${-screenAngle}deg); overflow: hidden; z-index: 0;`
-		: `max-width: ${innerWidth}px;`;
+	$: isLandscape = isTouchDevice && innerWidth > innerHeight * 1.1;
 	let isSyncingMenuHistory = false;
 
 	// This derived store is intentionally minimal: only setting/game fragments needed
@@ -171,24 +136,6 @@
 		toggleIsMenuOpen('');
 	};
 
-	/**
-	 * Attempts to lock the app in portrait mode on supported browsers/WebViews.
-	 * Failures are intentionally swallowed because support depends on install/fullscreen context.
-	 * @returns {Promise<void>}
-	 */
-	const lockPortraitOrientation = async () => {
-		if (typeof window === 'undefined') return;
-		const orientationApi = window.screen?.orientation as
-			| (ScreenOrientation & { lock?: (orientation: string) => Promise<void> })
-			| undefined;
-		if (typeof orientationApi?.lock !== 'function') return;
-
-		try {
-			await orientationApi.lock('portrait-primary');
-		} catch {
-			// Some browsers/WebViews only allow this in installed or fullscreen contexts.
-		}
-	};
 
 	/**
 	 * Sends the latest game snapshot to the configured relay server.
@@ -228,8 +175,7 @@
 
 	onMount(() => {
 		initWakeLock();
-		void lockPortraitOrientation();
-		watchScreenRotation();
+		isTouchDevice = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 		window.addEventListener('popstate', handleBackNavigation);
 		// subscribe to appSettings.preventScreenSleep and apply
 		unsubscribeAppSettings = appSettings.subscribe((s) => {
@@ -280,7 +226,6 @@
 		unsubscribeStreamSync?.();
 		unsubscribeBackButtonMenuHandler?.();
 		window.removeEventListener('popstate', handleBackNavigation);
-		removeOrientationListeners?.();
 		if (streamDebounceTimer) {
 			clearTimeout(streamDebounceTimer);
 		}
@@ -291,8 +236,10 @@
 
 <svelte:window bind:innerWidth bind:innerHeight />
 
-<div class="w-full bg-black px-1 pt-2 relative" class:h-full={isSideways} style={tableStyle}>
-	{#if $appSettings.playerCount === 2}
+<div class="w-full bg-black px-1 pt-2 relative" style="max-width: {innerWidth}px;">
+	{#if isLandscape && $appSettings.playerCount >= 3}
+		<LandscapeLayout playerCount={$appSettings.playerCount} />
+	{:else if $appSettings.playerCount === 2}
 		<TwoPlayerLayout />
 	{:else if $appSettings.playerCount === 3}
 		{#if $appSettings.threePlayerLayout === 'inverted'}
