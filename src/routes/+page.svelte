@@ -2,6 +2,7 @@
 	import { appSettings } from '$lib/store/appSettings';
 	import { appState, toggleIsMenuOpen, type StreamGameState } from '$lib/store/appState';
 	import { gameState } from '$lib/store/streamGameState';
+	import { getStreamTarget } from '$lib/store/sharedTable';
 	import { pushState } from '$app/navigation';
 	import { derived, get } from 'svelte/store';
 	import TwoPlayerLayout from '$lib/layouts/TwoPlayerLayout.svelte';
@@ -64,17 +65,6 @@
 		gameState: $gameState
 	}));
 
-	/**
-	 * Resolves the relay endpoint used to publish game state updates.
-	 * Falls back to the local SvelteKit endpoint when no remote URL is configured.
-	 * @param {string} remoteServerUrl Base relay URL from settings (with or without trailing slash).
-	 * @returns {string} Absolute relay endpoint or local `/api/stream` path.
-	 */
-	const getStreamEndpoint = (remoteServerUrl: string) => {
-		const trimmedUrl = (remoteServerUrl || '').trim();
-		if (!trimmedUrl) return '/api/stream';
-		return `${trimmedUrl.replace(/\/$/, '')}/api/stream`;
-	};
 
 	/**
 	 * Builds a stable signature to detect meaningful stream state changes.
@@ -83,12 +73,10 @@
 	 * @returns {string} JSON signature used by the debounce/deduplication layer.
 	 */
 	const getGameStateSignature = (state: StreamGameState) => {
-		return JSON.stringify({
-			playerCount: state.playerCount,
-			currentTurn: state.currentTurn,
-			names: state.names,
-			lifeTotals: state.lifeTotals
-		});
+		// Everything except the timestamp: life, turn, counters, creatures and buffs all matter
+		// to the TV / spectator view.
+		const { updatedAt: _ignored, ...rest } = state;
+		return JSON.stringify(rest);
 	};
 
 	/**
@@ -164,13 +152,13 @@
 	/**
 	 * Sends the latest game snapshot to the configured relay server.
 	 * Aborts any in-flight request so only the most recent state is delivered.
-	 * @param {string} remoteServerUrl Base relay URL selected in settings.
 	 * @param {StreamGameState} payload Serialized game payload consumed by stream clients.
 	 * @returns {Promise<void>} Resolves when the request completes or is intentionally aborted.
 	 * @throws {Error} Throws on non-OK HTTP responses before being handled by the local catch block.
 	 */
-	const postStreamUpdate = async (remoteServerUrl: string, payload: StreamGameState) => {
-		const endpoint = getStreamEndpoint(remoteServerUrl);
+	const postStreamUpdate = async (payload: StreamGameState) => {
+		const target = getStreamTarget();
+		if (!target) return;
 
 		if (streamSyncAbortController) {
 			streamSyncAbortController.abort();
@@ -179,9 +167,9 @@
 		streamSyncAbortController = new AbortController();
 
 		try {
-			const response = await fetch(endpoint, {
+			const response = await fetch(target.url, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: target.headers,
 				body: JSON.stringify(payload),
 				signal: streamSyncAbortController.signal
 			});
@@ -228,7 +216,8 @@
 			if (!appSettings.isStreamMode) return;
 			if (!appSettings.remoteServerUrl?.trim()) return;
 
-			const signature = getGameStateSignature(gameState);
+			// Include the destination so starting a new table always sends the current game right away.
+			const signature = `${appSettings.remoteServerUrl}|${appSettings.tableCode ?? ''}|${getGameStateSignature(gameState)}`;
 			if (signature === lastSentSignature) return;
 
 			if (streamDebounceTimer) {
@@ -239,7 +228,7 @@
 			// update during one user gesture (life, turn and history updates can happen together).
 			streamDebounceTimer = setTimeout(() => {
 				lastSentSignature = signature;
-				void postStreamUpdate(appSettings.remoteServerUrl, gameState);
+				void postStreamUpdate(gameState);
 			}, 250);
 		});
 	});

@@ -362,7 +362,59 @@ export async function searchSchemeCards(query: string, limit = 200): Promise<Scr
 	}
 }
 
+/** Card-name suggestions while typing (Scryfall autocomplete, max 20 names). */
+export async function autocompleteCardNames(query: string): Promise<string[]> {
+	const q = query.trim();
+	if (q.length < 2) return [];
+	try {
+		const res = await fetch(`https://api.scryfall.com/cards/autocomplete?q=${encodeURIComponent(q)}`);
+		if (!res.ok) return [];
+		const data = await res.json();
+		return Array.isArray(data?.data) ? data.data.slice(0, 12) : [];
+	} catch {
+		return [];
+	}
+}
+
+export type ScryfallCreature = {
+	name: string;
+	/** null when the card has no P/T; NaN-free numbers otherwise ("*" becomes 0) */
+	power: number | null;
+	toughness: number | null;
+	hasVariablePT: boolean;
+	keywords: string[];
+	art: string | null;
+};
+
+/** Looks up a card by (fuzzy) name and returns what the battlefield tracker needs. */
+export async function fetchCreatureByName(name: string): Promise<ScryfallCreature | null> {
+	const q = name.trim();
+	if (!q) return null;
+	try {
+		const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(q)}`);
+		if (!res.ok) return null;
+		const card = await res.json();
+		if (card?.object !== 'card') return null;
+		const face = card.power == null && Array.isArray(card.card_faces) ? card.card_faces[0] : card;
+		const imageUris = card.image_uris ?? card.card_faces?.[0]?.image_uris ?? {};
+		const p = face?.power != null ? parseInt(face.power, 10) : null;
+		const t = face?.toughness != null ? parseInt(face.toughness, 10) : null;
+		return {
+			name: face?.name ?? card.name,
+			power: p == null ? null : Number.isNaN(p) ? 0 : p,
+			toughness: t == null ? null : Number.isNaN(t) ? 0 : t,
+			hasVariablePT: (p != null && Number.isNaN(p)) || (t != null && Number.isNaN(t)),
+			keywords: Array.isArray(card.keywords) ? card.keywords : [],
+			art: typeof imageUris.art_crop === 'string' ? imageUris.art_crop : null
+		};
+	} catch {
+		return null;
+	}
+}
+
 export default {
+	autocompleteCardNames,
+	fetchCreatureByName,
 	searchCards,
 	randomCards,
 	searchEmblemCards,

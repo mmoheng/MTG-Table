@@ -80,6 +80,9 @@ interface AppSettings {
 	isStreamMode: boolean;
 	// relay base URL, e.g. http://192.168.1.113:8787
 	remoteServerUrl: string;
+	// shared online table (created on the relay): code to share, secret key to update it
+	tableCode?: string;
+	tableKey?: string;
 	// enable weighted random pick for selecting who starts the game
 	useWeightedStartingPlayer: boolean;
 	// require all 3+ active players to hold their panel before random start selection
@@ -122,6 +125,13 @@ const sanitizeStartingPlayerProbabilities = (
 
 	return normalized;
 };
+
+/**
+ * Relay used for shared tables / the TV view. Set VITE_DEFAULT_RELAY_URL at build time
+ * (e.g. your Tailscale Funnel address) so friends get it without typing anything.
+ */
+export const DEFAULT_RELAY_URL: string =
+	(import.meta.env?.VITE_DEFAULT_RELAY_URL as string | undefined)?.trim() || 'http://192.168.1.113:8787';
 
 export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	// default settings values
@@ -201,7 +211,9 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	// stream mode (controller sends game updates to LAN relay)
 	isStreamMode: false,
 	// relay base URL, e.g. http://192.168.1.113:8787
-	remoteServerUrl: 'http://192.168.1.113:8787',
+	remoteServerUrl: DEFAULT_RELAY_URL,
+	tableCode: '',
+	tableKey: '',
 	// weighted random start disabled by default
 	useWeightedStartingPlayer: false,
 	// touch-to-confirm random start is disabled by default

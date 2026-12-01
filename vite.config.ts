@@ -35,10 +35,10 @@ export default defineConfig({
 				'icons/icon-512x512.png'
 			],
 			manifest: {
-				name: "Naereen's MTG Life Tracker",
-				short_name: "Naereen's MTG Life Tracker",
+				name: 'MTG Table',
+				short_name: 'MTG Table',
 				description:
-					"Naereen's Magic The Gathering Life Tracker, for Android and iOS devices. Keep track of your life points during games with ease! Work in progress...",
+					'Magic: The Gathering life tracker with creature counters, buffs and keyword plates, shareable to a TV. Based on Naereen\'s MTG Life Tracker.',
 				theme_color: '#062911',
 				orientation: 'portrait',
 				// display: 'fullscreen',

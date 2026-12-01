@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShareTablePanel from './ShareTablePanel.svelte';
 	import {
 		appSettings,
 		setIsStreamMode,
@@ -791,6 +792,9 @@
 	</div>
 
 	<div class="w-full text-white flex flex-col">
+
+		<!-- ── Share online / TV ──────────────────────────────────────────── -->
+		<ShareTablePanel />
 
 		<!-- ── Game Configuration ──────────────────────────────────────────── -->
 		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">

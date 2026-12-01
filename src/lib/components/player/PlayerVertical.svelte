@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { battlefield } from '$lib/store/battlefield';
 	import FirstPlace from '$lib/assets/icons/FirstPlace.svelte';
 	import Minus from '$lib/assets/icons/Minus.svelte';
 	import Plus from '$lib/assets/icons/Plus.svelte';
@@ -409,6 +410,7 @@
 			console.log(e);
 		}
 	}
+	$: boardCount = ($battlefield[String(id)] ?? []).length;
 </script>
 
 <svelte:window bind:innerWidth />
@@ -806,6 +808,20 @@
 				>
 					<StartYourEngineSpeed isMax={startYourEngineSpeedCount === 4} />
 					<span class="leading-none">{startYourEngineSpeedCount}</span>
+				</div>
+			{/if}
+			{#if boardCount > 0}
+				<div
+					title={$_('bf_tooltip_board')}
+					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+					on:click={() => openPlayerModal(id, 'battlefield')}
+					role="button"
+					tabindex="0"
+				>
+					<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"
+						><path d="M1 1 L9 4 L17 1 L17 11 L9 15 L1 11 Z" fill="currentColor" /></svg
+					>
+					<span class="leading-none">{boardCount}</span>
 				</div>
 			{/if}
 			{#if doNotShowMinimap}

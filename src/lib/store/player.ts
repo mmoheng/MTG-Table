@@ -18,6 +18,7 @@ import {
 	recordSnapshot
 } from './lifeHistory';
 import { resetResources } from './resources';
+import { resetBattlefield } from './battlefield';
 import { globalGameTimer } from './globalGameTimer';
 import { searchVanguardCards, type ScryfallEmblemCard } from '$lib/utils/scryfall';
 import {
@@ -1591,6 +1592,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 
 	removeFirstPlace();
 	resetResources();
+	resetBattlefield();
 	clearGameHistory();
 	clearLifeHistory();
 	resetTurnTimeStats();

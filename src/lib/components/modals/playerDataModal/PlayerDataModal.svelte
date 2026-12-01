@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BattlefieldPanel from './BattlefieldPanel.svelte';
+	import { battlefield } from '$lib/store/battlefield';
 	import Pen from '$lib/assets/icons/Pen.svelte';
 	import X from '$lib/assets/icons/X.svelte';
 	import { playerModalData, resetPlayerModalData } from '$lib/store/modal';
@@ -56,7 +58,8 @@
 		timer: ReturnType<typeof setTimeout> | null;
 	};
 	let selectedColors: string[] = [];
-	let mode: 'background' | 'commander' | 'status_effects' = 'status_effects';
+	let mode: 'background' | 'commander' | 'status_effects' | 'battlefield' = 'status_effects';
+	$: boardCount = ($battlefield[String($playerModalData.playerId)] ?? []).length;
 	let searchQuery = '';
 	let searchEdited = false;
 	let searchResults: Array<{
@@ -1274,7 +1277,18 @@
 								class:font-bold={mode === 'commander'}>{$_('commander_damage_short')}</button
 							>
 						{/if}
+						<button
+							class="px-1 py-1 rounded-full border"
+							on:click={() => (mode = 'battlefield')}
+							class:underline={mode === 'battlefield'}
+							class:font-bold={mode === 'battlefield'}
+							>{$_('bf_tab')}{#if boardCount > 0}&nbsp;({boardCount}){/if}</button
+						>
 					</div>
+
+					{#if mode === 'battlefield'}
+						<BattlefieldPanel playerId={$playerModalData.playerId} />
+					{/if}
 
 					{#if mode === 'background'}
 						{#if hasSearched || searchOptionActive}

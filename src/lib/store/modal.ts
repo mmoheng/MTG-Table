@@ -244,14 +244,14 @@ export const resetRandomizer = () => {
 const initialPlayerModalData = {
 	isOpen: false,
 	playerId: 0,
-	mode: 'status_effects' as 'background' | 'commander' | 'status_effects'
+	mode: 'status_effects' as 'background' | 'commander' | 'status_effects' | 'battlefield'
 };
 
 export const playerModalData = writable(initialPlayerModalData);
 
 export const openPlayerModal = (
 	playerId: number,
-	mode: 'background' | 'commander' | 'status_effects' = 'status_effects'
+	mode: 'background' | 'commander' | 'status_effects' | 'battlefield' = 'status_effects'
 ) => {
 	playerModalData.set({ isOpen: true, playerId, mode });
 };
