@@ -34,6 +34,28 @@ export interface StreamGameState {
 	lifePlayer6: number;
 	lifePlayer7: number;
 	lifePlayer8: number;
+	/** Rich per-player details for the TV / spectator view (optional for older consumers). */
+	players?: StreamPlayer[];
+	/** Monarch / initiative holder index (0-based), -1 when nobody. */
+	monarch?: number;
+	initiative?: number;
+}
+
+export interface StreamPlayer {
+	name: string;
+	life: number;
+	/** CSS color or gradient for the player's panel */
+	color: string;
+	/** https image URL used as the panel background (Scryfall art), or null */
+	art: string | null;
+	poison: number;
+	/** commander damage taken, indexed by source player (0-based) */
+	commanderDamage: number[];
+	commandTax: number;
+	energy: number;
+	experience: number;
+	isDead: boolean;
+	creatures: import('./battlefield').Creature[];
 }
 
 export const appState = persist('appState', {

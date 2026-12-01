@@ -511,5 +511,20 @@
 	"bf_variable_pt": "That card has * in its P/T. Tap Edit to set it.",
 	"bf_eot_hint": "Until-end-of-turn buffs clear when you tap Next turn.",
 	"bf_clear_all": "Clear this board",
-	"bf_tooltip_board": "Creatures on the battlefield"
+	"bf_tooltip_board": "Creatures on the battlefield",
+	"share_table_title": "Share this table online",
+	"share_table_help": "Show the game on a TV or let friends follow along from their phones, from anywhere. You keep control on this phone.",
+	"share_table_start": "Start sharing this table",
+	"share_table_starting": "Starting…",
+	"share_table_code": "Table code",
+	"share_table_invite_button": "Invite / copy link",
+	"share_table_copied": "Link copied!",
+	"share_table_open_tv": "Open TV view",
+	"share_table_stop": "Stop sharing",
+	"share_table_server_toggle": "Server address",
+	"share_table_invite": "Follow my Magic game live (table {code})",
+	"share_table_copy_prompt": "Copy this link",
+	"stream_table_waiting": "Waiting for the game…",
+	"stream_table_ended": "This table has ended.",
+	"stream_table_not_found": "No table with that code (it may have expired)."
 }

@@ -511,5 +511,20 @@
 	"bf_variable_pt": "Cette carte a * dans sa F/E. Touche Modifier pour la régler.",
 	"bf_eot_hint": "Les bonus « jusqu'à la fin du tour » disparaissent au tour suivant.",
 	"bf_clear_all": "Vider ce plateau",
-	"bf_tooltip_board": "Créatures sur le champ de bataille"
+	"bf_tooltip_board": "Créatures sur le champ de bataille",
+	"share_table_title": "Partager cette table en ligne",
+	"share_table_help": "Affiche la partie sur une TV ou laisse tes amis la suivre depuis leur téléphone, de n'importe où. Tu gardes le contrôle sur ce téléphone.",
+	"share_table_start": "Partager cette table",
+	"share_table_starting": "Démarrage…",
+	"share_table_code": "Code de la table",
+	"share_table_invite_button": "Inviter / copier le lien",
+	"share_table_copied": "Lien copié !",
+	"share_table_open_tv": "Ouvrir la vue TV",
+	"share_table_stop": "Arrêter le partage",
+	"share_table_server_toggle": "Adresse du serveur",
+	"share_table_invite": "Suis ma partie de Magic en direct (table {code})",
+	"share_table_copy_prompt": "Copie ce lien",
+	"stream_table_waiting": "En attente de la partie…",
+	"stream_table_ended": "Cette table est terminée.",
+	"stream_table_not_found": "Aucune table avec ce code (elle a peut-être expiré)."
 }
